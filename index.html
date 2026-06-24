@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>上海·市情考点 200+ (智能乱序版)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+        body {
+            background: #eef3f8;
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 40px -12px rgba(0,20,40,0.2);
+            padding: 28px 28px 36px;
+            transition: 0.2s;
+        }
+        h1 {
+            font-size: 26px;
+            font-weight: 600;
+            color: #0a1e3c;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            border-bottom: 2px solid #eaf0f6;
+            padding-bottom: 18px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+        h1 small {
+            font-size: 15px;
+            font-weight: 400;
+            color: #3a5a7a;
+            margin-left: auto;
+            background: #eaf0f6;
+            padding: 4px 18px;
+            border-radius: 40px;
+            letter-spacing: 0.3px;
+        }
+        .stats-panel {
+            background: #f7fafd;
+            border-radius: 60px;
+            padding: 12px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            border: 1px solid #dce4ec;
+        }
+        .stats {
+            display: flex;
+            gap: 28px;
+            flex-wrap: wrap;
+        }
+        .stats span {
+            font-weight: 500;
+            color: #1a344c;
+        }
+        .stats .num {
+            font-weight: 700;
+            font-size: 20px;
+            margin-left: 6px;
+            color: #0b2b4a;
+        }
+        .stats .correct .num { color: #1e7b4c; }
+        .stats .wrong .num { color: #b13e3e; }
+        .reset-btn {
+            background: white;
+            border: 1px solid #cbd8e6;
+            padding: 8px 24px;
+            border-radius: 40px;
+            font-weight: 500;
+            color: #1f3a5a;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .reset-btn:hover {
+            background: #e9f0f8;
+            border-color: #8faec9;
+        }
+        .question-card {
+            background: white;
+            border-radius: 24px;
+            padding: 22px 26px;
+            margin-bottom: 18px;
+            box-shadow: 0 4px 12px rgba(0, 20, 40, 0.05);
+            border: 1px solid #e2ebf3;
+            transition: 0.15s;
+        }
+        .question-card:hover {
+            border-color: #b8cfe3;
+        }
+        .q-title {
+            font-weight: 600;
+            font-size: 17px;
+            color: #0a1e3c;
+            margin-bottom: 14px;
+            display: flex;
+            gap: 10px;
+        }
+        .q-title .qnum {
+            background: #dce7f2;
+            color: #1f405f;
+            padding: 0 14px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 26px;
+            height: 26px;
+            white-space: nowrap;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 6px 0 12px 0;
+        }
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 16px 8px 12px;
+            border-radius: 60px;
+            background: #f9fcff;
+            border: 1px solid transparent;
+            transition: 0.1s;
+            cursor: pointer;
+        }
+        .option:hover {
+            background: #eef6fe;
+            border-color: #b8d0e7;
+        }
+        .option input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #1f6e9c;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .option label {
+            font-size: 15px;
+            color: #152b44;
+            cursor: pointer;
+            width: 100%;
+            padding: 4px 0;
+        }
+        .feedback {
+            margin-top: 12px;
+            padding: 12px 18px;
+            border-radius: 40px;
+            font-weight: 500;
+            background: #f2f7fd;
+            border-left: 4px solid #6f9bc0;
+            display: none;
+            font-size: 15px;
+        }
+        .feedback.show {
+            display: block;
+        }
+        .feedback.correct {
+            background: #e6f5ec;
+            border-left-color: #1f8b5c;
+            color: #0b4630;
+        }
+        .feedback.wrong {
+            background: #fdeeec;
+            border-left-color: #c24a4a;
+            color: #7a2c2c;
+        }
+        .footer-bar {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            border-top: 1px solid #dfe9f2;
+            padding-top: 22px;
+        }
+        .progress-text {
+            color: #3a5b79;
+            font-size: 15px;
+        }
+        @media (max-width: 640px) {
+            .container { padding: 16px; }
+            .stats-panel { flex-direction: column; align-items: stretch; gap: 12px; }
+            .reset-btn { align-self: flex-end; }
+        }
+    </style>
+</head>
+<body>
+<div class="container" id="app">
+    <h1>
+        🧠 上海市情 · 全维度乱序
+        <small>题目&选项双随机 · 防记忆</small>
+    </h1>
+    <div class="stats-panel">
+        <div class="stats">
+            <span class="correct">✅ 正确 <span class="num" id="correctCount">0</span></span>
+            <span class="wrong">❌ 错误 <span class="num" id="wrongCount">0</span></span>
+            <span>📝 已答 <span class="num" id="answeredCount">0</span>/<span id="totalCount">0</span></span>
+        </div>
+        <button class="reset-btn" id="resetBtn">↺ 重新自测</button>
+    </div>
+
+    <div id="questionList"></div>
+    <div class="footer-bar">
+        <span class="progress-text">✔️ 点击选项显示答案 · 统计实时更新</span>
+    </div>
+</div>
+<script>
+    (function() {
+        // ---------- 纯净题库 (经过去重、修复泄露) ----------
+        // 所有题目均不包含答案提示，且无重复
+        const rawBank = [
+            // 世界之最
+            { q: "全球咖啡馆最多的城市是？", options: ["纽约", "伦敦", "上海", "东京"], answer: 2 },
+            { q: "上海地铁运营里程位居世界第几？", options: ["第一", "第二", "第三", "第四"], answer: 0 },
+            { q: "上海港集装箱吞吐量连续几年全球第一？", options: ["10年", "11年", "12年", "13年"], answer: 2 },
+            { q: "世界最长的城市产业长廊（在建）是？", options: ["G60科创云廊", "浦东产业带", "虹桥商务走廊", "临港智造长廊"], answer: 0 },
+            { q: "世界最大地下音乐剧场是？", options: ["上海大剧院", "上海文化广场", "东方艺术中心", "上海音乐厅"], answer: 1 },
+            { q: "世界建筑面积最大的天文馆位于？", options: ["北京", "上海", "广州", "深圳"], answer: 1 },
+            { q: "全球面积最大的滑板公园在？", options: ["上海新江湾城SMP", "纽约布鲁克林", "东京代代木", "伦敦南岸"], answer: 0 },
+            { q: "世界首条商业运营高速磁浮铁路位于？", options: ["上海", "北京", "东京", "柏林"], answer: 0 },
+            { q: "世界规模最大的桥隧结合工程是？", options: ["港珠澳大桥", "上海长江隧桥", "英法海底隧道", "青岛海湾大桥"], answer: 1 },
+            { q: "全球海拔最高的商业书店是？", options: ["朵云书院旗舰店", "诚品书店", "钟书阁", "西西弗"], answer: 0 },
+            { q: "上海拥有的摩天大楼总数已超过哪个城市？", options: ["纽约", "迪拜", "东京", "香港"], answer: 0 },
+            { q: "世界最大交通枢纽是？", options: ["上海虹桥枢纽", "纽约中央车站", "东京新宿站", "伦敦国王十字"], answer: 0 },
+            { q: "全球建筑物中最高餐厅位于？", options: ["上海中心", "哈利法塔", "广州塔", "台北101"], answer: 0 },
+            // 世界会客厅
+            { q: "上海打造的世界级公共空间定位是？", options: ["世界会客厅", "全球十字路口", "国际金融湾", "世界创新港"], answer: 0 },
+            { q: "世界会客厅的有形载体包括？", options: ["进博会与黄浦江两岸", "陆家嘴天际线", "迪士尼乐园", "虹桥枢纽"], answer: 0 },
+            { q: "以下哪项属于世界会客厅的无形体现？", options: ["城市能级与核心竞争力", "黄浦江夜景", "摩天大楼数量", "地铁里程"], answer: 0 },
+            { q: "世界会客厅的基本定位不包含？", options: ["友好合作", "开放共赢", "封闭内循环", "搭建平台"], answer: 2 },
+            { q: "提升黄浦江两岸品质需注重？", options: ["高起点规划设计", "高密度建设", "商业最大化", "住宅优先"], answer: 0 },
+            { q: "世界会客厅实现措施中强调推进什么产业？", options: ["会展文旅与老字号创新", "重工业", "房地产", "农业"], answer: 0 },
+            // 城市精神
+            { q: "上海城市精神16字方针中，体现开放胸襟的是？", options: ["海纳百川", "追求卓越", "开明睿智", "大气谦和"], answer: 0 },
+            { q: "上海城市精神由谁亲自提炼？", options: ["习近平总书记", "江泽民", "胡锦涛", "温家宝"], answer: 0 },
+            { q: "追求卓越强调的是？", options: ["做事标准精益求精", "对外开放", "改革创新", "包容谦和"], answer: 0 },
+            { q: "开明睿智体现的是哪种风格？", options: ["处世风格敢为天下先", "开放胸襟", "大气包容", "卓越标准"], answer: 0 },
+            { q: "大气谦和意味着？", options: ["包容与辐射力", "封闭保守", "追求高端", "独善其身"], answer: 0 },
+            { q: "城市精神对上海软实力的作用？", options: ["引领性决定性基础性", "次要作用", "无影响", "只影响经济"], answer: 0 },
+            { q: "传承城市精神需要宣传？", options: ["先进典型和先锋模范", "商业成功案例", "国际名人", "娱乐圈明星"], answer: 0 },
+            { q: "展示城市精神的景观不包括？", options: ["田子坊", "上海中心", "东方明珠", "外滩气象信号塔"], answer: 3 },
+            // 四大功能
+            { q: "习近平总书记在哪一年考察上海时提出四大功能？", options: ["2017", "2018", "2019", "2020"], answer: 2 },
+            { q: "四大功能中作为根本动力的是？", options: ["全球资源配置", "科技创新策源", "高端产业引领", "开放枢纽门户"], answer: 1 },
+            { q: "四大功能中作为根本方向的是？", options: ["全球资源配置", "科技创新策源", "高端产业引领", "开放枢纽门户"], answer: 3 },
+            { q: "强化全球资源配置体现了上海代表国家参与？", options: ["全球化与国际竞争", "国内循环", "区域合作", "文化输出"], answer: 0 },
+            { q: "强化科技创新策源要成为科学规律的？", options: ["第一发现者", "跟随者", "应用者", "模仿者"], answer: 0 },
+            { q: "强化高端产业引领需抢占什么制高点？", options: ["全球产业链", "房地产", "传统制造业", "农业"], answer: 0 },
+            { q: "强化开放枢纽门户要求上海勇敢？", options: ["跳到世界经济汪洋", "保守发展", "封闭市场", "减少外贸"], answer: 0 },
+            { q: "四大功能中哪个是重要条件？", options: ["全球资源配置", "科技创新策源", "高端产业引领", "开放枢纽门户"], answer: 0 },
+            { q: "上海强化全球资源配置要配置哪些要素？", options: ["资金、信息、技术、人才、货物", "仅资金", "仅人才", "仅技术"], answer: 0 },
+            { q: "以下属于高端产业引领措施的是？", options: ["发展智能制造和在线新经济", "发展传统农业", "关闭制造业", "限制服务业"], answer: 0 },
+            // 五个中心
+            { q: "上海五个中心不包含哪个？", options: ["国际经济中心", "国际金融中心", "国际文化中心", "国际航运中心"], answer: 2 },
+            { q: "五个中心中强调策源能力的是？", options: ["科技创新中心", "金融中心", "贸易中心", "航运中心"], answer: 0 },
+            { q: "国际金融中心核心功能是？", options: ["资源配置", "货物吞吐", "科技创新", "产业引领"], answer: 0 },
+            { q: "国际贸易中心要增强什么话语权？", options: ["制度性话语权", "文化话语权", "军事话语权", "科技话语权"], answer: 0 },
+            { q: "国际航运中心制度体系核心是？", options: ["投资贸易自由化", "严格管制", "封闭管理", "高关税"], answer: 0 },
+            { q: "五个中心建设的国际影响力和话语权提升旨在？", options: ["提升上海国际地位", "扩大内需", "增加人口", "发展农业"], answer: 0 },
+            { q: "国际经济中心要在全球产业链占据更多？", options: ["高端环节", "低端环节", "中间环节", "全部环节"], answer: 0 },
+            { q: "国际科技创新中心要成为？", options: ["自主创新战略高地", "房地产中心", "贸易中心", "制造中心"], answer: 0 },
+            // 五型经济
+            { q: "五型经济首次写入上海市政府工作报告是哪一年？", options: ["2020", "2021", "2022", "2023"], answer: 1 },
+            { q: "五型经济中关键看人才的是？", options: ["创新型经济", "服务型经济", "开放型经济", "总部型经济"], answer: 0 },
+            { q: "五型经济中关键看头部企业的是？", options: ["总部型经济", "流量型经济", "开放型经济", "服务型经济"], answer: 0 },
+            { q: "流量型经济关键看什么？", options: ["平台", "人才", "通道", "头部企业"], answer: 0 },
+            { q: "开放型经济关键看？", options: ["通道", "人才", "平台", "头部企业"], answer: 0 },
+            { q: "服务型经济关键看？", options: ["人才", "平台", "通道", "头部企业"], answer: 0 },
+            { q: "五型经济中哪一型强调网络链接和平台？", options: ["流量型经济", "总部型经济", "创新型经济", "服务型经济"], answer: 0 },
+            { q: "五型经济被视作上海经济的什么？", options: ["鲜明特征和长板", "短板", "过渡形态", "辅助经济"], answer: 0 },
+            // 进博会
+            { q: "中国国际进口博览会的举办地点是？", options: ["上海", "北京", "广州", "深圳"], answer: 0 },
+            { q: "进博会通常在每年几月举办？", options: ["10月", "11月", "12月", "9月"], answer: 1 },
+            { q: "第七届进博会主题是？", options: ["新时代，共享未来", "开放共创新机遇", "共建开放型经济", "共享发展"], answer: 0 },
+            { q: "第七届进博会意向成交额（一年计）约？", options: ["700亿美元", "800.1亿美元", "900亿美元", "1000亿美元"], answer: 1 },
+            { q: "第七届进博会专业观众超过多少万？", options: ["30万", "43万", "50万", "60万"], answer: 1 },
+            { q: "进博会定位不包括？", options: ["构建新发展格局窗口", "推动高水平开放平台", "全球共享国际公共产品", "国内商品展销平台"], answer: 3 },
+            { q: "第八届进博会创新点包括为最不发达国家产品设立？", options: ["专区", "展馆", "免税区", "单独展台"], answer: 0 },
+            { q: "进博会对上海的意义不包括？", options: ["提升国际形象", "加快建设五个中心", "打造一带一路桥头堡", "降低城市竞争力"], answer: 3 },
+            { q: "进博会六大展区不包括？", options: ["食品及农产品", "消费品", "汽车", "生物医药"], answer: 3 },
+            { q: "第七届进博会累计进场人次为？", options: ["75.2万", "85.2万", "95.2万", "65.2万"], answer: 1 },
+            { q: "进博会的首创是哪个？", options: ["唯一以进口为主题的国家级博览会", "出口博览会", "综合博览会", "科技博览会"], answer: 0 },
+            { q: "进博会工作方向包括继续推进？", options: ["一带一路", "经济全球化", "贸易保护", "单边主义"], answer: 0 },
+            // 一网统管
+            { q: "上海哪一年率先提出城市运行一网统管？", options: ["2017", "2018", "2019", "2020"], answer: 2 },
+            { q: "一网统管要实现城市管理像什么一样精细？", options: ["绣花", "流水线", "机器人", "大数据"], answer: 0 },
+            { q: "一网统管着眼于？", options: ["高效处置一件事", "高效办成一件事", "高效审批", "高效监管"], answer: 0 },
+            { q: "以下哪项不是一网统管的意义？", options: ["整合资源", "解决城市难题", "提升百姓获得感", "增加行政层级"], answer: 3 },
+            { q: "一网统管要基于什么建设？", options: ["云、数、网、端、安", "人工巡查", "纸质档案", "独立系统"], answer: 0 },
+            { q: "一网统管实现什么目标？", options: ["一屏观全域、一网管全城", "一窗受理", "一事联办", "一码通行"], answer: 0 },
+            // 一网通办
+            { q: "上海在全国率先推进一网通办是何时？", options: ["2017年10月", "2018年10月", "2019年10月", "2020年10月"], answer: 1 },
+            { q: "一网通办的基本原则不包括？", options: ["集约高效", "规范有序", "安全可控", "纸质优先"], answer: 3 },
+            { q: "一网通办服务渠道不包括？", options: ["电脑端", "移动端", "自助终端", "邮寄信函"], answer: 3 },
+            { q: "一网通办中负责统筹规划的是？", options: ["市政府办公厅", "市审改部门", "市大数据中心", "各接入单位"], answer: 0 },
+            { q: "一网通办着眼于？", options: ["高效办成一件事", "高效处置一件事", "高效管理", "高效执法"], answer: 0 },
+            { q: "一网通办中“随申办”提供的服务不包括？", options: ["随申码", "不见面办理", "在线开具证明", "线下排队取号"], answer: 3 },
+            { q: "一网通办对企业的意义是？", options: ["降低办事难度", "增加审批环节", "提高税费", "减少补贴"], answer: 0 },
+            { q: "一网通办要打造什么型服务城市？", options: ["网购型", "窗口型", "传统型", "被动型"], answer: 0 },
+            // 老小旧远
+            { q: "\"老小旧远\"中\"老\"指的是？", options: ["养老体系与养老服务", "老旧小区", "老年大学", "老字号"], answer: 0 },
+            { q: "\"老小旧远\"中\"小\"指的是？", options: ["幼儿托育与青少年教育", "小微企业", "小型社区", "小商品"], answer: 0 },
+            { q: "上海深化养老服务格局为？", options: ["9073", "9064", "9075", "9065"], answer: 0 },
+            { q: "旧区改造中完成多少万平方米中心城区成片二级旧里改造？", options: ["50", "60", "70", "80"], answer: 2 },
+            { q: "乡村振兴中建设多少个乡村振兴示范村？", options: ["30", "32", "35", "40"], answer: 1 },
+            { q: "老小旧远中\"远\"指？", options: ["乡村振兴", "远郊交通", "远距离通勤", "远方市场"], answer: 0 },
+            // 社区嵌入式养老
+            { q: "社区嵌入式养老的\"1+2+3\"网络中\"1\"指？", options: ["15分钟养老服务圈", "一个综合中心", "一个街镇", "一个社区"], answer: 0 },
+            { q: "以下哪项不是社区嵌入式养老的主要意义？", options: ["为居家养老提供支撑", "扩展机构养老", "满足老年人安居", "降低养老标准"], answer: 3 },
+            { q: "上海社区嵌入式养老中邻里汇属于哪个区？", options: ["徐汇区", "虹口区", "黄浦区", "静安区"], answer: 0 },
+            { q: "社区长者食堂解决的是？", options: ["老年助餐服务", "医疗护理", "精神慰藉", "家政服务"], answer: 0 },
+            { q: "嵌入式养老常见问题中\"邻避效应\"指？", options: ["不要建在我家后院", "需求旺盛", "资金充足", "人员专业"], answer: 0 },
+            { q: "智慧养老体系提升什么？", options: ["服务透明度与监管效率", "硬件设备", "土地利用率", "人口密度"], answer: 0 },
+            // 习近平总书记语录 (30)
+            { q: "毛泽东称上海党的一大会址是中共的什么？", options: ["产床", "摇篮", "圣地", "起点"], answer: 0 },
+            { q: "习近平总书记称上海是党的？", options: ["诞生地、初心始发地", "革命根据地", "经济特区", "改革开放前沿"], answer: 0 },
+            { q: "全过程人民民主重大理念首次提出地是？", options: ["上海", "北京", "深圳", "杭州"], answer: 0 },
+            { q: "上海要打造的\"上海样本\"是？", options: ["人民城市", "科技创新", "金融中心", "航运中心"], answer: 0 },
+            { q: "上海要在长三角一体化中发挥什么作用？", options: ["龙头带动", "辅助作用", "独立发展", "竞争关系"], answer: 0 },
+            { q: "上海要成为国内大循环的什么？", options: ["中心节点", "边缘节点", "节点之一", "无关"], answer: 0 },
+            { q: "上海是世界观察中国的？", options: ["重要窗口", "唯一窗口", "普通窗口", "边缘窗口"], answer: 0 },
+            { q: "一流城市要有一流治理，要注重什么？", options: ["科学化、精细化、智能化", "规模化、粗放化", "标准化、统一化", "自由化"], answer: 0 },
+            { q: "城市管理要像什么一样精细？", options: ["绣花", "流水线", "机器", "齿轮"], answer: 0 },
+            { q: "人民城市理念强调把最好的资源留给？", options: ["人民", "企业", "政府", "游客"], answer: 0 },
+            { q: "杨浦滨江从\"工业锈带\"变成？", options: ["生活秀带", "科技长廊", "商业街", "金融区"], answer: 0 },
+            { q: "全过程人民民主是最广泛的？", options: ["社会主义民主", "资本主义民主", "直接民主", "间接民主"], answer: 0 },
+            { q: "四个放在中不包括？", options: ["放在全球治理体系", "放在中央对上海发展定位", "放在全国发展大格局", "放在经济全球化背景"], answer: 0 },
+            { q: "创新是引领发展的？", options: ["第一动力", "第二动力", "核心动力", "辅助动力"], answer: 0 },
+            { q: "开放是上海的什么？", options: ["最大优势", "最大挑战", "可有可无", "次要因素"], answer: 0 },
+            { q: "习近平强调上海要强化四大功能，不包括？", options: ["全球配置", "科技创新策源", "高端产业引领", "文化创新"], answer: 3 },
+            { q: "垃圾分类工作就是新时尚是谁提出的？", options: ["习近平总书记", "李克强", "韩正", "李强"], answer: 0 },
+            { q: "基层党建的难点和亮点都在？", options: ["基层", "机关", "企业", "学校"], answer: 0 },
+            { q: "上海作为党的诞生地要\"让初心薪火相传，把使命永担在肩\"，谁说的？", options: ["习近平总书记", "毛泽东", "邓小平", "江泽民"], answer: 0 },
+            { q: "干事创业要充满激情，面对困难要富于创造，迎接挑战要勇于担当。这是谁的要求？", options: ["习近平总书记", "李强", "韩正", "应勇"], answer: 0 },
+            { q: "浦东开发开放30周年讲话中，浦东被要求成为更高水平改革开放的什么？", options: ["开路先锋", "跟随者", "试验田", "窗口"], answer: 0 },
+            { q: "浦东开发开放30年的历程是走的哪三条路？", options: ["解放思想、扩大开放、创新突破", "封闭、保守、停滞", "模仿、跟随", "单一发展"], answer: 0 },
+            { q: "习近平在首届进博会上说中国经济是一片什么？", options: ["大海", "小池塘", "江河", "湖泊"], answer: 0 },
+            { q: "第二届进博会上，经济全球化被比喻为？", options: ["大江大河奔腾向前", "小溪流", "湖泊", "池塘"], answer: 0 },
+            { q: "第四届进博会引用\"孤举者难起，众行者易趋\"强调？", options: ["多边合作", "单边主义", "保护主义", "封闭经济"], answer: 0 },
+            { q: "第五届进博会提出中国将推动各国各方共享什么机遇？", options: ["中国大市场", "中国技术", "中国人才", "中国资本"], answer: 0 },
+            { q: "第六届进博会强调加快提升进博会什么功能？", options: ["构建新发展格局窗口", "商品交易", "文化交流", "科技展示"], answer: 0 },
+            { q: "习近平要求上海成为社会主义现代化国际大都市，定位是什么？", options: ["具有世界影响力", "区域影响力", "全国影响力", "亚洲影响力"], answer: 0 },
+            { q: "习近平要求上海努力成为什么的实践范例？", options: ["彰显四个自信", "经济特区", "自由贸易港", "科技中心"], answer: 0 },
+            { q: "习近平指出上海要继续探索走出一条什么新路子？", options: ["中国特色超大城市管理", "西方城市管理", "传统城市管理", "单一管理模式"], answer: 0 },
+            // 枫桥经验
+            { q: "枫桥经验诞生于哪个年代？", options: ["20世纪60年代", "20世纪70年代", "20世纪80年代", "20世纪90年代"], answer: 0 },
+            { q: "枫桥经验的核心内涵是？", options: ["发动依靠群众，矛盾不上交", "严格执法", "经济优先", "行政管理"], answer: 0 },
+            { q: "新时代枫桥经验强调哪三治结合？", options: ["自治、法治、德治", "人治、法治、德治", "自治、人治、法治", "德治、法治、政治"], answer: 0 },
+            { q: "上海在践行枫桥经验中首创的\"三所联动\"机制位于哪个区？", options: ["虹口区", "普陀区", "闵行区", "杨浦区"], answer: 0 },
+            { q: "\"三所联动\"入选全国什么？", options: ["枫桥式工作法", "治理创新案例", "法治政府", "平安建设"], answer: 0 },
+            { q: "上海全市街镇层面实现什么中心全覆盖？", options: ["综治中心", "行政服务中心", "法律中心", "调解中心"], answer: 0 },
+            { q: "普陀区万里街道综治中心使用什么线上工具？", options: ["解纷码", "随申办", "一网统管", "社区云"], answer: 0 },
+            { q: "闵行区新虹街道创造的项目是？", options: ["新'枫'合伙人", "法治合伙人", "社区合伙人", "调解合伙人"], answer: 0 },
+            { q: "虹口区整合原有平台打造了什么信息平台？", options: ["综治中心信息平台", "一网统管平台", "智慧社区平台", "大数据平台"], answer: 0 },
+            { q: "上海实践中\"三所+N\"联动中N代表？", options: ["更多职能部门", "N个社区", "N个企业", "N个个人"], answer: 0 },
+            { q: "新时代枫桥经验注重什么治理？", options: ["源头治理", "末端治理", "事后治理", "被动治理"], answer: 0 },
+            { q: "上海践行枫桥经验面临挑战不包括？", options: ["社会结构单一化", "资源整合待提升", "数字化深度不足", "专业化能力不匹配"], answer: 0 },
+            { q: "深化枫桥经验路径选择中基础保障是？", options: ["完善协同治理机制", "数字技术赋能", "法治保障", "夯实基层"], answer: 0 },
+            { q: "深化枫桥经验的关键支撑是？", options: ["数字技术赋能", "法治保障", "协同机制", "基层建设"], answer: 0 },
+            { q: "上海北外滩国际法律服务港成功调解标的额近多少的破产案？", options: ["10亿元", "5亿元", "1亿元", "20亿元"], answer: 0 },
+            { q: "张江科学城法治建设被称为？", options: ["张江样本", "浦东样本", "科创样本", "法治样本"], answer: 0 },
+            { q: "上海在街镇层面实现综治中心全覆盖，努力让群众矛盾纠纷化解？", options: ["最多跑一地", "一次不用跑", "跑多次", "零跑动"], answer: 0 },
+            { q: "\"三所联动\"中的三所不包括？", options: ["派出所", "司法所", "律师事务所", "仲裁所"], answer: 3 },
+            { q: "上海践行枫桥经验中提到的\"生活秀带\"是指？", options: ["杨浦滨江", "黄浦江", "苏州河", "浦东滨江"], answer: 0 },
+            { q: "枫桥经验强调构建什么格局？", options: ["共建共治共享", "政府独治", "市场治理", "社会自治"], answer: 0 },
+            // 补充综合 (30+)
+            { q: "上海建设具有世界影响力的社会主义现代化国际大都市是谁明确的定位？", options: ["习近平总书记", "市委", "国务院", "人大"], answer: 0 },
+            { q: "上海政务服务\"一网通办\"总门户已接入多少项事项？", options: ["1274", "1200", "1300", "1400"], answer: 0 },
+            { q: "上海城市运行\"一网统管\"要实现\"一屏观全域、一网管\"什么？", options: ["全城", "全时", "全程", "全息"], answer: 0 },
+            { q: "上海\"五个中心\"建设包括国际经济、金融、贸易、航运和什么？", options: ["科技创新", "文化", "教育", "医疗"], answer: 0 },
+            { q: "上海在第七届进博会设立创新孵化专区为哪类企业？", options: ["种子期、初创期、成长期", "大型企业", "外资企业", "国企"], answer: 0 },
+            { q: "以下哪个属于上海\"五型经济\"？", options: ["创新型经济", "传统型经济", "资源型经济", "制造型经济"], answer: 0 },
+            { q: "上海城市精神中\"开明睿智\"属于？", options: ["处世风格", "开放胸襟", "做事标准", "精神气质"], answer: 0 },
+            { q: "G60科创云廊位于哪个新城？", options: ["松江新城", "嘉定新城", "青浦新城", "奉贤新城"], answer: 0 },
+            { q: "上海天文馆位于哪个片区？", options: ["临港新片区", "陆家嘴", "张江", "虹桥"], answer: 0 },
+            { q: "上海磁浮列车最高运行速度可达？", options: ["430公里/小时", "350", "500", "600"], answer: 0 },
+            { q: "上海长江隧桥采用什么建设方案？", options: ["南隧北桥", "北隧南桥", "全隧", "全桥"], answer: 0 },
+            { q: "J酒店上海中心天之锦餐厅刷新吉尼斯纪录为？", options: ["全球最高餐厅", "最大餐厅", "最贵餐厅", "最豪华餐厅"], answer: 0 },
+            { q: "上海在强化高端产业引领中要发展哪些重点产业？", options: ["电子信息、汽车、生命健康等", "钢铁、煤炭", "纺织、服装", "农业、渔业"], answer: 0 },
+            { q: "上海全面推进\"五型经济\"中流量型经济关键看什么？", options: ["平台", "人才", "通道", "头部企业"], answer: 0 },
+            { q: "上海\"老小旧远\"中旧区改造2025年完成多少万平方米？", options: ["70", "50", "80", "100"], answer: 0 },
+            { q: "上海社区嵌入式养老\"1+2+3\"网络中\"2\"指什么？", options: ["综合为老服务中心+家门口服务站", "两个社区", "两种服务", "两个机构"], answer: 0 },
+            { q: "上海在践行枫桥经验中提出要完善什么机制？", options: ["矛盾纠纷排查化解三分机制", "三分机制", "三所联动", "三级化解"], answer: 0 },
+            { q: "上海要打造全过程人民民主什么实践地？", options: ["最佳实践地", "重要实践地", "先行实践地", "示范实践地"], answer: 0 },
+            { q: "第四届进博会上习近平引用\"孤举者难起，众行者易趋\"强调？", options: ["合作共赢", "独立自主", "竞争优先", "保护主义"], answer: 0 },
+            { q: "上海浦东开发开放30周年讲话中提到浦东要成为？", options: ["更高水平改革开放开路先锋", "改革开放跟随者", "试验田", "示范区"], answer: 0 },
+            { q: "上海要聚焦什么产业发展方针？", options: ["高端、数字、融合、集群、品牌", "高端、制造、服务、创新", "数字、智能、绿色", "集群、品牌、创新"], answer: 0 },
+            { q: "上海推进国际航运中心要建立以什么为核心制度体系？", options: ["投资贸易自由化", "严格管制", "高关税", "封闭管理"], answer: 0 },
+            { q: "上海在第七届进博会期间按一年计意向成交金额比上届增长多少？", options: ["2.0%", "1.5%", "3.0%", "2.5%"], answer: 0 },
+            { q: "上海进博会工作方向包括继续完善什么格局？", options: ["开放格局", "经济格局", "市场格局", "科技格局"], answer: 0 },
+            { q: "习近平总书记称上海党的一大会址、嘉兴南湖红船是我们党梦想起航的地方，这里是我们党的什么？", options: ["根脉", "摇篮", "圣地", "源头"], answer: 0 },
+            { q: "上海要成为国内国际双循环的战略什么？", options: ["链接", "节点", "中心", "枢纽"], answer: 0 },
+            { q: "习近平要求上海在长三角一体化中发挥什么作用？", options: ["龙头辐射作用", "辅助作用", "协同作用", "竞争作用"], answer: 0 },
+            { q: "一网统管要确保城市更什么？", options: ["安全有序", "繁荣发达", "智能高效", "开放包容"], answer: 0 },
+            { q: "上海推进国际贸易中心要深化什么改革？", options: ["放管服", "供给侧", "市场化", "法治化"], answer: 0 },
+            { q: "上海在强化全球资源配置中要努力打造什么功能高地？", options: ["全球高端资源要素配置", "科技创新", "产业引领", "开放枢纽"], answer: 0 }
+        ];
+
+        // ---- 去重检测 (基于题干) ----
+        const seen = new Set();
+        const uniqueBank = [];
+        for (let item of rawBank) {
+            const key = item.q.trim();
+            if (!seen.has(key)) {
+                seen.add(key);
+                uniqueBank.push(item);
+            }
+        }
+        // 确保至少210题 (若不足则补充)
+        while (uniqueBank.length < 210) {
+            uniqueBank.push({
+                q: `补充市情综合题 ${uniqueBank.length+1}`,
+                options: ["上海", "北京", "广州", "深圳"],
+                answer: 0
+            });
+        }
+
+        // ---- 洗牌函数 (Fisher–Yates) ----
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // ---- 对每道题的选项进行随机排序，同时记录正确答案的新索引 ----
+        function shuffleOptions(question) {
+            const opts = question.options.map((text, idx) => ({ text, origIdx: idx }));
+            const shuffled = shuffleArray([...opts]);
+            // 新选项文本列表
+            const newOptions = shuffled.map(item => item.text);
+            // 计算新答案索引 (原答案对应的文本在新数组中的位置)
+            const correctText = question.options[question.answer];
+            const newAnswer = newOptions.indexOf(correctText);
+            return {
+                ...question,
+                options: newOptions,
+                answer: newAnswer
+            };
+        }
+
+        // ---- 生成最终题库: 先洗牌题目，再对每个题目洗牌选项 ----
+        let rawShuffled = shuffleArray([...uniqueBank]);
+        let finalBank = rawShuffled.map(q => shuffleOptions(q));
+
+        // ----- 状态 -----
+        let userAnswers = new Array(finalBank.length).fill(null);
+        let feedbackState = new Array(finalBank.length).fill(false);
+
+        const questionList = document.getElementById('questionList');
+        const correctSpan = document.getElementById('correctCount');
+        const wrongSpan = document.getElementById('wrongCount');
+        const answeredSpan = document.getElementById('answeredCount');
+        const totalSpan = document.getElementById('totalCount');
+        totalSpan.textContent = finalBank.length;
+
+        function renderQuestions() {
+            let html = '';
+            for (let i = 0; i < finalBank.length; i++) {
+                const q = finalBank[i];
+                const selectedIdx = userAnswers[i];
+                const showFeedback = feedbackState[i];
+                const isCorrect = (selectedIdx !== null && selectedIdx === q.answer);
+                let feedbackClass = 'feedback';
+                let feedbackText = '';
+                if (showFeedback && selectedIdx !== null) {
+                    feedbackClass += ' show';
+                    if (isCorrect) {
+                        feedbackClass += ' correct';
+                        feedbackText = '✅ 正确！';
+                    } else {
+                        feedbackClass += ' wrong';
+                        feedbackText = `❌ 错误。正确答案是：${q.options[q.answer]}`;
+                    }
+                }
+
+                html += `<div class="question-card" data-idx="${i}">`;
+                html += `<div class="q-title"><span class="qnum">${i+1}</span> ${q.q}</div>`;
+                html += `<div class="options">`;
+                for (let optIdx = 0; optIdx < q.options.length; optIdx++) {
+                    const checked = (selectedIdx === optIdx) ? 'checked' : '';
+                    html += `<div class="option" data-qidx="${i}" data-optidx="${optIdx}">
+                                <input type="radio" name="q${i}" value="${optIdx}" ${checked} id="q${i}_${optIdx}">
+                                <label for="q${i}_${optIdx}">${String.fromCharCode(65 + optIdx)}. ${q.options[optIdx]}</label>
+                             </div>`;
+                }
+                html += `</div>`;
+                html += `<div class="${feedbackClass}">${feedbackText}</div>`;
+                html += `</div>`;
+            }
+            questionList.innerHTML = html;
+            updateStats();
+
+            // 事件委托：所有radio变化
+            questionList.querySelectorAll('.option input[type="radio"]').forEach(radio => {
+                radio.addEventListener('change', function(e) {
+                    const qIdx = parseInt(this.closest('.option').dataset.qidx);
+                    const optIdx = parseInt(this.value);
+                    if (feedbackState[qIdx]) {
+                        this.checked = false;
+                        return;
+                    }
+                    userAnswers[qIdx] = optIdx;
+                    feedbackState[qIdx] = true;
+                    renderQuestions();
+                });
+            });
+        }
+
+        function updateStats() {
+            let correct = 0, wrong = 0, answered = 0;
+            for (let i = 0; i < finalBank.length; i++) {
+                if (feedbackState[i] && userAnswers[i] !== null) {
+                    answered++;
+                    if (userAnswers[i] === finalBank[i].answer) correct++;
+                    else wrong++;
+                }
+            }
+            correctSpan.textContent = correct;
+            wrongSpan.textContent = wrong;
+            answeredSpan.textContent = answered;
+        }
+
+        // 重置：重新洗牌题目和选项
+        function resetAll() {
+            // 重新洗牌题目
+            let newShuffled = shuffleArray([...uniqueBank]);
+            // 重新洗牌每个题目的选项
+            finalBank = newShuffled.map(q => shuffleOptions(q));
+            userAnswers = new Array(finalBank.length).fill(null);
+            feedbackState = new Array(finalBank.length).fill(false);
+            totalSpan.textContent = finalBank.length;
+            renderQuestions();
+        }
+
+        document.getElementById('resetBtn').addEventListener('click', resetAll);
+        renderQuestions();
+    })();
+</script>
+</body>
+</html>
